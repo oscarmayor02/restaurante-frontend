@@ -9,7 +9,7 @@ import { SesionService } from '../core/sesion';
 import { ItemNuevo, ItemPedido, Mesa } from '../core/tipos';
 import { HojaPedido } from '../compartido/hoja-pedido';
 
-const TEXTO = { LIBRE: 'Libre', EN_COCINA: 'En cocina', LISTA: 'Lista para llevar', SERVIDA: 'Servida' };
+const TEXTO = { LIBRE: 'Libre', EN_COCINA: 'En cocina', LISTA: 'Lista para llevar', SERVIDA: 'Atendida' };
 const CLASE = { LIBRE: 'mesa', EN_COCINA: 'mesa ocupada', LISTA: 'mesa lista', SERVIDA: 'mesa servida' };
 
 @Component({
@@ -91,9 +91,9 @@ export class SalonPage implements OnInit {
   async enviar(numero: number, items: ItemNuevo[]) {
     this.enviando.set(true);
     try {
-      await this.api.post(`/api/salon/mesas/${numero}/comandas`, { items });
+      const r = await this.api.post<{ estaciones: string }>(`/api/salon/mesas/${numero}/comandas`, { items });
       this.hoja.set(null);
-      this.toast.mostrar(`Mesa ${numero} enviada a cocina`);
+      this.toast.mostrar(`Mesa ${numero} enviada a ${r.estaciones || 'cocina'}`);
       this.cargar();
     } catch (e) { this.toast.error(mensaje(e)); }
     finally { this.enviando.set(false); }

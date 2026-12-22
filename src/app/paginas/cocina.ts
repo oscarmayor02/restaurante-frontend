@@ -3,14 +3,29 @@ import { ApiService, mensaje } from '../core/api';
 import { AvisosService } from '../core/avisos';
 import { escucharCanales } from '../core/escucha';
 import { cronometro, minutosDesde } from '../core/formato';
-import { Comanda } from '../core/tipos';
+import { Comanda, Estacion } from '../core/tipos';
+
+const K_ESTACION = 'pedidos.estacion';
 
 /** Pantalla de cocina: lo que entra, en orden de llegada, con cronómetro. */
 @Component({
   selector: 'app-cocina',
   template: `
   <div class="lienzo">
-    <h2 class="titulo-vista">En preparación</h2>
+    <div class="cabezote">
+      <h2 class="titulo-vista">En preparación{{ estacionActual() ? ' · ' + estacionActual()!.nombre : '' }}</h2>
+      @if (estaciones().length > 1) {
+        <div class="rango" role="tablist" style="margin:0 0 0 auto">
+          @for (e of estaciones(); track e.id) {
+            <button role="tab" [attr.aria-pressed]="e.id === estacion()" (click)="elegir(e.id)">{{ e.nombre }}</button>
+          }
+        </div>
+      }
+    </div>
+    @if (cargada() && !estaciones().length) {
+      <div class="vacio"><b>No hay estaciones en pantalla</b>
+        Este restaurante recibe las comandas impresas. Se cambia en Ajustes → Cocina e impresoras.</div>
+    } @else {
     <p class="sub-vista">{{ comandas().length }} {{ comandas().length === 1 ? 'comanda pendiente' : 'comandas pendientes' }}. Toque un plato para tacharlo.</p>
     <div class="comandas">
       @for (c of comandas(); track c.id) {
@@ -31,9 +46,10 @@ import { Comanda } from '../core/tipos';
           <div class="comanda-pie"><button class="lista-btn" (click)="lista(c)">Pedido listo</button></div>
         </article>
       } @empty {
-        <div class="vacio"><b>Cocina al día</b>Aquí aparecen los pedidos apenas el mesero los envía.</div>
+        <div class="vacio"><b>Todo al día</b>Aquí aparecen los pedidos apenas el mesero los envía.</div>
       }
     </div>
+    }
   </div>`,
 })
 export class CocinaPage implements OnInit {
@@ -42,6 +58,10 @@ export class CocinaPage implements OnInit {
   readonly comandas = signal<Comanda[]>([]);
   readonly ahora = signal(Date.now());
   private tachados = signal<Set<string>>(new Set());
+  readonly estaciones = signal<Estacion[]>([]);
+  readonly estacion = signal<string | null>(leerEstacion());
+  readonly cargada = signal(false);
+  estacionActual() { return this.estaciones().find((e) => e.id === this.estacion()) ?? null; }
 
   constructor() {
     escucharCanales(['cocina'], () => this.cargar());
@@ -50,9 +70,25 @@ export class CocinaPage implements OnInit {
   }
   ngOnInit() { this.cargar(); }
 
+  /**
+   * Cada tableta muestra una estación (cocina, bebidas...). La elección se recuerda
+   * en el equipo. Si el restaurante tiene una sola estación en pantalla, se usa esa.
+   */
   async cargar() {
-    try { this.comandas.set(await this.api.get<Comanda[]>('/api/cocina')); }
-    catch (e) { this.toast.error(mensaje(e)); }
+    try {
+      const est = await this.api.get<Estacion[]>('/api/cocina/estaciones');
+      this.estaciones.set(est);
+      if (!est.some((e) => e.id === this.estacion())) this.estacion.set(est[0]?.id ?? null);
+      this.cargada.set(true);
+      if (!est.length) { this.comandas.set([]); return; }
+      this.comandas.set(await this.api.get<Comanda[]>('/api/cocina', { estacion: this.estacion()! }));
+    } catch (e) { this.toast.error(mensaje(e)); }
+  }
+
+  elegir(id: string) {
+    this.estacion.set(id);
+    try { localStorage.setItem(K_ESTACION, id); } catch { /* modo privado */ }
+    this.cargar();
   }
 
   min(c: Comanda) { return minutosDesde(c.enviadaEn, this.ahora()); }
@@ -75,4 +111,8 @@ export class CocinaPage implements OnInit {
     try { await this.api.post(`/api/cocina/comandas/${id}/deshacer`); this.cargar(); }
     catch (e) { this.toast.error(mensaje(e)); }
   }
+}
+
+function leerEstacion(): string | null {
+  try { return localStorage.getItem(K_ESTACION); } catch { return null; }
 }

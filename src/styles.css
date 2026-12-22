@@ -168,6 +168,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brasa)}
 .chico{padding:8px 13px;border-radius:9px;font-size:13.5px;font-weight:700}
 .chico.azul{background:var(--azul);color:#06203F}
 .chico.verde{background:var(--verde);color:#04291A}
+.chico.brasa{background:var(--brasa);color:#2A1A00}
 .chico.linea{border:1.5px solid var(--linea);color:var(--humo)}
 
 .cuenta-mesa{background:var(--carbon-2);border-radius:14px;padding:16px}
@@ -394,3 +395,63 @@ app-entrada, app-login-admin, app-cambiar-clave, app-plataforma-login{overflow-y
 
 /* Sin márgenes de página: el navegador no agrega fecha ni URL a la tirilla */
 @page{margin:0}
+/* ---------- Estaciones, impresión y logo ---------- */
+.alertas-imp{flex:none;display:grid;gap:6px;padding:8px 16px;background:rgba(240,72,60,.12);border-bottom:1px solid var(--rojo)}
+.alerta-imp{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.alerta-imp div{flex:1;min-width:200px}
+.alerta-imp b{display:block;font-size:14.5px;color:var(--texto)}
+.alerta-imp span{font-size:12.5px;color:var(--humo)}
+.estacion{padding:14px 0;border-bottom:1px solid var(--linea)}
+.estacion.inactiva{opacity:.55}
+.estacion-pie{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.estacion-pie .pista{margin:0 auto 0 0}
+.estacion-cat{width:auto;flex:none;padding:6px 10px;font-size:13px}
+.agente-estado{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--humo);margin-bottom:8px}
+.agente-estado b{color:var(--texto)}
+.agente-estado i{width:10px;height:10px;border-radius:50%;background:var(--rojo);flex:none}
+.agente-estado.vivo i{background:var(--verde)}
+.estado-imp{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--carbon-3);color:var(--humo)}
+.estado-imp[data-estado="IMPRESO"]{color:var(--verde)}
+.estado-imp[data-estado="ERROR"]{color:var(--rojo)}
+.estado-imp[data-estado="PENDIENTE"],.estado-imp[data-estado="ENVIANDO"]{color:var(--brasa)}
+.logo-ajuste{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.logo-muestra{width:150px;height:90px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none;overflow:hidden}
+.logo-muestra img{max-width:90%;max-height:90%;object-fit:contain}
+.logo-muestra img.bn{filter:grayscale(1) contrast(1.5)}
+.logo-color{display:flex;align-items:flex-start;gap:8px;margin-top:12px;font-size:14px;line-height:1.4}
+.logo-color input{width:auto;margin-top:3px}
+.logo-color .pista{display:inline;margin:0}
+.logo-muestra span{color:#888;font-size:13px}
+.subir{position:relative;overflow:hidden;cursor:pointer;display:inline-block}
+.subir input{position:absolute;inset:0;opacity:0;cursor:pointer}
+#impresion .logo-recibo{display:none}
+@media print{
+  #impresion .logo-recibo{display:block!important;margin:0 auto 4px;max-width:46mm;max-height:26mm;object-fit:contain;
+    filter:grayscale(1) contrast(1.5)}
+  #impresion .logo-recibo.color{filter:none!important}
+}
+
+/* ---------- Auditoría (Administración) ---------- */
+.fechas{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:-6px 0 16px}
+.fechas label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--humo)}
+.fechas input{width:auto;padding:8px 10px}
+.pestanas-aud{display:flex;gap:4px;border-bottom:1px solid var(--linea);margin-bottom:16px;overflow-x:auto}
+.pestanas-aud button{padding:10px 14px;font-size:14.5px;font-weight:600;color:var(--humo);border-bottom:2px solid transparent;white-space:nowrap}
+.pestanas-aud button[aria-selected="true"]{color:var(--texto);border-bottom-color:var(--brasa)}
+.filtros-aud{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.filtros-aud input[type=search]{flex:1;min-width:200px;width:auto}
+.filtros-aud select{width:auto;flex:none;padding:8px 10px;font-size:13.5px}
+.solo-anul{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--humo)}
+.solo-anul input{width:auto}
+.tabla-ventas tbody tr{cursor:pointer}
+.tabla-ventas tbody tr:hover td{background:var(--carbon-3)}
+.etiqueta.anul{color:var(--rojo);margin-left:4px}
+.mov{display:grid;grid-template-columns:118px 110px 1fr;gap:10px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:14px;align-items:baseline}
+.mov:last-child{border-bottom:0}
+.mov-hora{font-family:var(--mono);font-size:12.5px;color:var(--humo)}
+.mov-quien{font-weight:700}
+.mov[data-tipo="Anulaciones"] .mov-texto{color:var(--rojo)}
+.mov[data-tipo="Cobros"] .mov-texto{color:var(--verde)}
+@media (max-width:600px){.mov{grid-template-columns:1fr;gap:2px}}
+.dialogo-venta{width:min(520px,94vw)}
+.sub-det{font-size:14px;font-weight:700;margin:16px 0 6px}

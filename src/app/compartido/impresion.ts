@@ -16,6 +16,7 @@ const METODO: Record<string, string> = { EFECTIVO: 'Efectivo', TARJETA: 'Tarjeta
     @if (imp.documento(); as d) {
       @if (d.tipo === 'recibo') {
         @let r = d.recibo;
+        @if (r.logo) { <img class="logo-recibo" [class.color]="r.logoColor" [src]="r.logo" alt=""> }
         <h2>{{ r.restaurante }}</h2>
         <div class="centro">
           @if (r.nit) { NIT {{ r.nit }}<br> }

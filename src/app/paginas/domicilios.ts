@@ -107,11 +107,11 @@ export class DomiciliosPage implements OnInit {
     this.enviando.set(true);
     try {
       if (h.agregarA) {
-        await this.api.post(`/api/domicilios/${h.agregarA}/comandas`, { items });
-        this.toast.mostrar('Agregado y enviado a cocina');
+        const r = await this.api.post<{ estaciones: string }>(`/api/domicilios/${h.agregarA}/comandas`, { items });
+        this.toast.mostrar(`Agregado y enviado a ${r.estaciones || 'cocina'}`);
       } else {
-        await this.api.post('/api/domicilios', { ...this.datos, telefono: this.datos.telefono || null, items });
-        this.toast.mostrar(`Domicilio de ${this.datos.cliente.split(' ')[0]} enviado a cocina`);
+        const r = await this.api.post<{ estaciones: string }>('/api/domicilios', { ...this.datos, telefono: this.datos.telefono || null, items });
+        this.toast.mostrar(`Domicilio de ${this.datos.cliente.split(' ')[0]} enviado a ${r.estaciones || 'cocina'}`);
       }
       this.hoja.set(null);
       this.cargar();

@@ -26,6 +26,30 @@ export class ApiService {
   put<T>(ruta: string, cuerpo: unknown) { return this.pedir(this.http.put<T>(environment.apiUrl + ruta, cuerpo)); }
   delete<T>(ruta: string) { return this.pedir(this.http.delete<T>(environment.apiUrl + ruta)); }
 
+  /** Descarga un archivo (por ejemplo el Excel de ventas) y lo guarda en el equipo. */
+  async descargar(ruta: string, params?: Record<string, string | number>, nombrePorDefecto = 'archivo') {
+    let resp;
+    try {
+      resp = await firstValueFrom(this.http.get(environment.apiUrl + ruta, { params, responseType: 'blob', observe: 'response' }));
+    } catch (e) {
+      if (e instanceof HttpErrorResponse) {
+        if (e.status === 0) throw new ErrorApi(0, 'Sin conexión con el servidor. Revise el internet.');
+        let msg = 'No se pudo descargar el archivo';
+        try { msg = JSON.parse(await (e.error as Blob).text()).error ?? msg; } catch { /* no era JSON */ }
+        throw new ErrorApi(e.status, msg);
+      }
+      throw e;
+    }
+    const disp = resp.headers.get('Content-Disposition') ?? '';
+    const m = /filename\*=UTF-8''([^;]+)/i.exec(disp) ?? /filename="?([^";]+)"?/i.exec(disp);
+    const nombre = m ? decodeURIComponent(m[1]) : nombrePorDefecto;
+    const url = URL.createObjectURL(resp.body!);
+    const a = document.createElement('a');
+    a.href = url; a.download = nombre;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
   private async pedir<T>(obs: Observable<T>): Promise<T> {
     try {
       return await firstValueFrom(obs);

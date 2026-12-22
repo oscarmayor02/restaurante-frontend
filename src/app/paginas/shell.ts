@@ -5,6 +5,7 @@ import { CartaService } from '../core/carta';
 import { SesionService } from '../core/sesion';
 import { TiempoRealService } from '../core/tiempo-real';
 import { NOMBRE_ROL, Rol } from '../core/tipos';
+import { AlertasImpresion } from '../compartido/alertas-impresion';
 
 const PESTANAS: { ruta: string; texto: string; roles: Rol[] }[] = [
   { ruta: 'salon', texto: 'Salón', roles: ['ADMIN', 'MESERO', 'CAJA'] },
@@ -18,7 +19,7 @@ const PESTANAS: { ruta: string; texto: string; roles: Rol[] }[] = [
 /** Barra de arriba y pestañas. Cada cargo ve solo las suyas. */
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, AlertasImpresion],
   template: `
   <div class="shell">
     <header class="barra">
@@ -35,6 +36,7 @@ const PESTANAS: { ruta: string; texto: string; roles: Rol[] }[] = [
       <div class="yo"><span><b>{{ sesion.usuario()?.nombre }}</b> {{ rol() }}</span>
         <button class="chico linea" (click)="salir()">Salir</button></div>
     </header>
+    <app-alertas-impresion />
     <main class="escena"><router-outlet /></main>
   </div>`,
 })
